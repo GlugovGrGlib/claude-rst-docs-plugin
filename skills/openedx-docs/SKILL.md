@@ -30,8 +30,13 @@ Word limits by type:
 
 ## Activation
 
-When triggered, scan for `docs/` directory structure, `conf.py`, and
-`.readthedocs.yaml` to understand the project's doc setup.
+When triggered:
+1. Find the `docs/` directory and read `conf.py` for:
+   - `intersphinx_mapping` — know which cross-project refs are available
+   - `extensions` — know which directives are supported
+   - `html_theme` — verify it's `sphinx_book_theme`
+2. Check for `.readthedocs.yaml` to understand the build environment.
+3. Check for `tox.ini` `[testenv:docs]` to know the build command.
 
 ## Before Writing
 
@@ -93,3 +98,13 @@ Use `--clean` for a fresh build if you suspect stale state.
 When the user asks to preview docs, run `bash scripts/preview_docs.sh` and
 tell them to open http://127.0.0.1:8000. Do not run preview automatically —
 only on request.
+
+## Link Checking
+
+Run `bash scripts/check_links.sh` to validate all external URLs. Only run
+on request — link checking is slow and requires network access.
+
+## Orphan Detection
+
+Run `bash scripts/check_orphans.sh` to find `.rst` files not referenced in
+any toctree. Run after adding or renaming doc files.
