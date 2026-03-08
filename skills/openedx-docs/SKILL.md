@@ -65,7 +65,8 @@ docs/
 
 - Internal: use `:ref:` for labels, `:doc:` for file paths
 - Cross-project: use intersphinx — `:ref:`openedx:some-label``
-- See `references/rst-syntax.md` for inventory names
+- Load `references/cross-references.md` for intersphinx inventories and
+  debugging ref failures
 
 ## ADRs
 
@@ -79,3 +80,16 @@ If validation fails, fix the reported errors before retrying. Common fixes:
 - Missing blank line before/after directives
 - Wrong indentation (use 3 spaces for directive content)
 - Malformed hyperlink targets or references
+
+## Build Validation
+
+After writing or editing multiple RST files, run
+`bash scripts/build_docs.sh` to catch cross-file issues (broken refs,
+missing toctree entries). Fix any warnings before considering the task done.
+Use `--clean` for a fresh build if you suspect stale state.
+
+## Preview
+
+When the user asks to preview docs, run `bash scripts/preview_docs.sh` and
+tell them to open http://127.0.0.1:8000. Do not run preview automatically —
+only on request.
