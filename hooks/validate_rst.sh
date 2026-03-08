@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pre-write hook: validates RST files with doc8 + rstcheck before allowing
-# Write or Edit tool calls. Receives tool input as JSON on stdin.
+# Pre-write hook: validates RST files before allowing Write or Edit tool calls.
+# Checks for markdown patterns, then runs doc8 + rstcheck if available.
 #
 # Exit codes (Claude Code hook convention):
 #   0 = allow
@@ -33,7 +33,6 @@ if [[ "$TOOL_NAME" == "Write" ]]; then
 elif [[ "$TOOL_NAME" == "Edit" ]]; then
   # For Edit: apply substitution to a copy of the existing file
   if [[ ! -f "$FILE_PATH" ]]; then
-    # File doesn't exist yet — skip validation
     exit 0
   fi
 
@@ -61,19 +60,49 @@ else
   exit 0
 fi
 
-# Validate — collect errors, report all at once
+# --- Markdown-in-RST Detection (warn, don't block) ---
+MD_WARNINGS=""
+
+while IFS= read -r line_with_num; do
+  lineno="${line_with_num%%:*}"
+  line="${line_with_num#*:}"
+
+  if [[ "$line" =~ ^'#'{1,6}[[:space:]]+[^[:space:]] ]]; then
+    MD_WARNINGS+="  Line $lineno: markdown heading — use RST underline headings instead"$'\n'
+  fi
+  if [[ "$line" =~ ^\`\`\` ]]; then
+    MD_WARNINGS+="  Line $lineno: fenced code block — use \`.. code-block::\` instead"$'\n'
+  fi
+  if [[ "$line" =~ \[.+\]\(.+\) ]]; then
+    MD_WARNINGS+="  Line $lineno: markdown link — use \`text <url>\`_ instead"$'\n'
+  fi
+  if [[ "$line" =~ ^'!['  ]]; then
+    MD_WARNINGS+="  Line $lineno: markdown image — use \`.. image::\` instead"$'\n'
+  fi
+done < <(grep -n '' "$TMPFILE")
+
+if [[ -n "$MD_WARNINGS" ]]; then
+  echo "Warning: markdown syntax in $FILE_PATH (fix before finalising):" >&2
+  echo "$MD_WARNINGS" >&2
+fi
+
+# --- Validate with doc8 + rstcheck (skip if not installed) ---
 ERRORS=""
 BLOCKED=false
 
-DOC8_OUT=$(doc8 --max-line-length 99999 "$TMPFILE" 2>&1) || {
-  ERRORS+="doc8 errors for $FILE_PATH:"$'\n'"$DOC8_OUT"$'\n\n'
-  BLOCKED=true
-}
+if command -v doc8 &>/dev/null; then
+  DOC8_OUT=$(doc8 --max-line-length 99999 "$TMPFILE" 2>&1) || {
+    ERRORS+="doc8 errors for $FILE_PATH:"$'\n'"$DOC8_OUT"$'\n\n'
+    BLOCKED=true
+  }
+fi
 
-RSTCHECK_OUT=$(rstcheck "$TMPFILE" 2>&1) || {
-  ERRORS+="rstcheck errors for $FILE_PATH:"$'\n'"$RSTCHECK_OUT"$'\n\n'
-  BLOCKED=true
-}
+if command -v rstcheck &>/dev/null; then
+  RSTCHECK_OUT=$(rstcheck "$TMPFILE" 2>&1) || {
+    ERRORS+="rstcheck errors for $FILE_PATH:"$'\n'"$RSTCHECK_OUT"$'\n\n'
+    BLOCKED=true
+  }
+fi
 
 if $BLOCKED; then
   echo "$ERRORS" >&2
