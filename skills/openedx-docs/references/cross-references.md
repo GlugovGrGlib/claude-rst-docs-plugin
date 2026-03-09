@@ -22,7 +22,7 @@ See :ref:`my-feature-setup` for details.
 Custom text: :ref:`setup instructions <my-feature-setup>`
 ```
 
-### Document paths
+### Document paths (avoid)
 
 `:doc:` uses paths relative to docs root, without `.rst` extension:
 
@@ -31,7 +31,9 @@ Custom text: :ref:`setup instructions <my-feature-setup>`
 :doc:`Custom text <concepts/authentication>`
 ```
 
-**Prefer `:ref:` over `:doc:`** — refs survive file renames, `:doc:` breaks.
+**Do not use `:doc:`** — it breaks when files move. Always use `:ref:` instead.
+If the target file has no label, add one by editing the file to insert
+`.. _descriptive-label:` above its title, then reference it with `:ref:`.
 
 ## Intersphinx (Cross-Project)
 

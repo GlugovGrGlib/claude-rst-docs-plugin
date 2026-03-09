@@ -86,19 +86,26 @@ if [[ -n "$MD_WARNINGS" ]]; then
   echo "$MD_WARNINGS" >&2
 fi
 
-# --- Validate with doc8 + rstcheck (skip if not installed) ---
+# --- Validate with doc8 + rstcheck via uvx (skip if uv not installed) ---
 ERRORS=""
 BLOCKED=false
 
-if command -v doc8 &>/dev/null; then
-  DOC8_OUT=$(doc8 --max-line-length 99999 "$TMPFILE" 2>&1) || {
+if command -v uvx &>/dev/null; then
+  DOC8_OUT=$(uvx doc8 --max-line-length 99999 "$TMPFILE" 2>&1) || {
     ERRORS+="doc8 errors for $FILE_PATH:"$'\n'"$DOC8_OUT"$'\n\n'
     BLOCKED=true
   }
-fi
 
-if command -v rstcheck &>/dev/null; then
-  RSTCHECK_OUT=$(rstcheck "$TMPFILE" 2>&1) || {
+  # Ignore common Sphinx/Open edX directives and roles that rstcheck
+  # can't resolve without the full Sphinx environment.
+  RSTCHECK_IGNORE_DIRECTIVES="toctree,code-block,literalinclude,contents,highlight,note,warning,tip,important,seealso,admonition,versionadded,versionchanged,deprecated,only,ifconfig,image,figure,tabularcolumns,glossary,productionlist,index,module,currentmodule,automodule,autoclass,autofunction,autodata,automethod,autoattribute,include,tags"
+  RSTCHECK_IGNORE_ROLES="ref,doc,term,guilabel,menuselection,command,file,envvar,program,option,kbd,abbr,dfn,class,func,meth,mod,attr,exc,data,const,obj,any,download,numref,eq"
+
+  RSTCHECK_OUT=$(uvx rstcheck \
+    --ignore-directives "$RSTCHECK_IGNORE_DIRECTIVES" \
+    --ignore-roles "$RSTCHECK_IGNORE_ROLES" \
+    --report-level warning \
+    "$TMPFILE" 2>&1) || {
     ERRORS+="rstcheck errors for $FILE_PATH:"$'\n'"$RSTCHECK_OUT"$'\n\n'
     BLOCKED=true
   }

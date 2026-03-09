@@ -20,7 +20,8 @@ background.
 ## Content Quality
 
 Explain *why*, not *what line by line*. No boilerplate intros ("In this document
-we will..."), no restating the title as the first paragraph.
+we will..."), no restating the title as the first paragraph. Write plain, short sentences. See the "Natural Phrasing" section in
+`references/diataxis-and-style.md` for specific patterns to avoid.
 
 Word limits by type:
 - **Quickstart**: under 500 words
@@ -68,7 +69,10 @@ docs/
 
 ## Cross-References
 
-- Internal: use `:ref:` for labels, `:doc:` for file paths
+- Always use `:ref:` with labels — never `:doc:`. Refs survive file renames;
+  `:doc:` breaks when files move. If the target file lacks a label, add one
+  (edit the target file to insert `.. _some-label:` above its title) rather
+  than falling back to `:doc:`.
 - Cross-project: use intersphinx — `:ref:`openedx:some-label``
 - Load `references/cross-references.md` for intersphinx inventories and
   debugging ref failures
@@ -88,23 +92,33 @@ If validation fails, fix the reported errors before retrying. Common fixes:
 
 ## Build Validation
 
-After writing or editing multiple RST files, run
-`bash scripts/build_docs.sh` to catch cross-file issues (broken refs,
-missing toctree entries). Fix any warnings before considering the task done.
-Use `--clean` for a fresh build if you suspect stale state.
+After writing or editing multiple RST files, run the build script to catch
+cross-file issues (broken refs, missing toctree entries). Fix any warnings
+before considering the task done. Use `--clean` for a fresh build if you
+suspect stale state. The script auto-detects the project's build method
+(tox, Makefile, or direct sphinx-build).
+
+    bash /home/gliglu/code/OpenedX/agents/openedx-rst-docs-skill/scripts/build_docs.sh
+    bash /home/gliglu/code/OpenedX/agents/openedx-rst-docs-skill/scripts/build_docs.sh --clean
 
 ## Preview
 
-When the user asks to preview docs, run `bash scripts/preview_docs.sh` and
-tell them to open http://127.0.0.1:8000. Do not run preview automatically —
-only on request.
+When the user asks to preview docs, run:
+
+    bash /home/gliglu/code/OpenedX/agents/openedx-rst-docs-skill/scripts/preview_docs.sh
+
+Tell the user to open http://127.0.0.1:19010. Do not run preview
+automatically — only on request.
 
 ## Link Checking
 
-Run `bash scripts/check_links.sh` to validate all external URLs. Only run
-on request — link checking is slow and requires network access.
+Validate all external URLs. Only run on request — link checking is slow.
+
+    bash /home/gliglu/code/OpenedX/agents/openedx-rst-docs-skill/scripts/check_links.sh
 
 ## Orphan Detection
 
-Run `bash scripts/check_orphans.sh` to find `.rst` files not referenced in
-any toctree. Run after adding or renaming doc files.
+Find `.rst` files not referenced in any toctree. Run after adding or
+renaming doc files.
+
+    bash /home/gliglu/code/OpenedX/agents/openedx-rst-docs-skill/scripts/check_orphans.sh

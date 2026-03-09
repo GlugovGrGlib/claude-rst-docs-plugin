@@ -29,7 +29,14 @@ elif [[ -f "Makefile" ]] && grep -qE '^docs:' Makefile 2>/dev/null; then
 elif [[ -f "$DOCS_DIR/Makefile" ]] && grep -qE '^html:' "$DOCS_DIR/Makefile" 2>/dev/null; then
   exec make -C "$DOCS_DIR" html
 elif [[ -f "$DOCS_DIR/conf.py" ]]; then
-  exec sphinx-build -W -b html "$DOCS_DIR/" "$DOCS_DIR/_build/html/"
+  if command -v sphinx-build &>/dev/null; then
+    exec sphinx-build -W -b html "$DOCS_DIR/" "$DOCS_DIR/_build/html/"
+  elif command -v uvx &>/dev/null; then
+    exec uvx --from sphinx sphinx-build -W -b html "$DOCS_DIR/" "$DOCS_DIR/_build/html/"
+  else
+    echo "sphinx-build not found. Install sphinx or uv." >&2
+    exit 1
+  fi
 else
   echo "No Sphinx build method found. Expected tox.ini [testenv:docs], Makefile, or $DOCS_DIR/conf.py" >&2
   exit 1

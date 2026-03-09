@@ -117,6 +117,61 @@ background, connections to other topics.]
 - No boilerplate intros ("In this document we will...")
 - Don't restate the title as the first paragraph
 
+### Natural Phrasing
+
+Write plain, short sentences with one idea each. Avoid filler phrases,
+stacked clauses, and words that sound formal but add no meaning.
+
+**Trim filler — say the thing directly.**
+
+| Instead of | Write |
+|------------|-------|
+| It is important to note that | *(just state the fact)* |
+| In order to configure | To configure |
+| You will need to ensure that | Make sure |
+| This allows you to | You can |
+| It should be noted that | *(cut entirely)* |
+| Prior to starting | Before you start |
+| For the purpose of | To / For |
+| There are three steps that must be completed | Complete three steps |
+
+**Use plain words.**
+
+| Instead of | Write |
+|------------|-------|
+| utilize | use |
+| leverage | use |
+| facilitate | help / enable |
+| terminate | stop / end |
+| initialize | start / create |
+| functionality | feature |
+| in the event that | if |
+| at this point in time | now |
+
+**Keep sentences short and flat.** One clause per sentence when possible.
+If a sentence has more than one comma, split it.
+
+- Wordy: "The system, which was originally designed to handle only LTI 1.1
+  connections, has since been updated to also support the newer LTI 1.3
+  protocol, providing enhanced security."
+- Better: "The system originally supported LTI 1.1. It now also supports
+  LTI 1.3, which adds stronger security."
+
+**Avoid idioms and culturally specific phrases.** They confuse non-native
+readers and translate poorly.
+
+| Instead of | Write |
+|------------|-------|
+| out of the box | by default |
+| under the hood | internally |
+| boils down to | means |
+| keep in mind | remember |
+| a handful of | a few / several |
+
+**Be consistent with terminology.** Pick one term and stick with it
+throughout the document. Don't alternate between "instance", "deployment",
+"installation", and "site" for the same thing.
+
 ### Headings
 
 - Title case
@@ -127,6 +182,7 @@ background, connections to other topics.]
 ### Clarity
 
 - Simple language, short sentences
+- One idea per sentence
 - Spell out abbreviations on first use
 - Double quotes only for direct quotations
 - *Italic* for emphasis (sparingly), **bold** for attention
