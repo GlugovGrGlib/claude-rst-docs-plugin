@@ -9,7 +9,12 @@ venv/
 .hermes.db*
 
 # Claude Code local settings
-.claude/settings.local.json
+.claude/
+
+# Development artifacts
+openedx-docs-workspace/
+specs/
+05-v03-polish-and-hardening.md
 
 # OS
 .DS_Store

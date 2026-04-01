@@ -1,0 +1,9 @@
+{
+  "name": "openedx-docs",
+  "description": "Write and edit Open edX RST/Sphinx documentation following project standards",
+  "version": "0.3.0",
+  "author": {
+    "name": "Glib Glugovskiy"
+  },
+  "license": "MIT"
+}
